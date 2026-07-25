@@ -57,5 +57,10 @@ window.playlist = [
     title: "그 사랑, 문득 (직구)(거누짱짱)", 
     artist: "by 너희집막내", 
     src: "https://crphaesxzewgutqjielu.supabase.co/storage/v1/object/public/music/thatlovesuddenly.mp3",
-    lyricsUrl: "/lyrics/track-07.txt"}
+    lyricsUrl: "/lyrics/track-07.txt"},
+  { 
+    title: "애사비 (준쑤)", 
+    artist: "by 너희집막내", 
+    src: "https://crphaesxzewgutqjielu.supabase.co/storage/v1/object/public/music/applecidervinegar.mp3",
+    lyricsUrl: "/lyrics/track-08.txt"}
 ];
