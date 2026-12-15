@@ -379,6 +379,8 @@
       <div class="row">
         <a class="btn secondary btnlink" href="/">🏠 메인으로</a>
         <button class="btn" id="refreshBtn" type="button">새로고침</button>
+        <button class="btn" id="downloadAllBtn" type="button">📦 전체 사진 저장</button>
+        <span id="downloadProgress" class="notice" role="status" aria-live="polite"></span>
       </div>
     </div>
   </header>
@@ -492,6 +494,8 @@
   <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/supabase_config.js"></script>
+  <!-- ZIP: 원본 사진을 재인코딩하지 않고 묶기 -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
   <script>
     const BUCKET = "bangrang-photos";
@@ -1162,6 +1166,117 @@ async function insertPostSafe(payload){
       const active = document.activeElement;
       if(active && active.matches('.thumb[data-action="view"]')) active.click();
     });
+
+
+    // 전체 저장 전용: 화면 표시의 MAX_FETCH(500) 제한과 독립적으로 조회.
+    async function fetchRowsForDownload(){
+      const rows = [];
+      const batch = 100;
+      let lastId = null;
+      while(true){
+        let query = sb.from(TABLE).select("*").order("id", {ascending:true}).limit(batch);
+        if(lastId !== null) query = query.gt("id", lastId);
+        const {data, error} = await query;
+        if(error) throw new Error(error.message || "사진 목록 조회 실패");
+        if(!Array.isArray(data)) throw new Error("사진 목록을 읽을 수 없어요.");
+        if(!data.length) break;
+        rows.push(...data);
+        const nextId = data[data.length-1].id;
+        if(nextId == null || nextId === lastId) throw new Error("사진 목록 조회를 계속할 수 없어요.");
+        lastId = nextId;
+        $("downloadProgress").textContent = `사진 목록 확인 중… ${rows.length}장`;
+      }
+      return rows.sort((a,b)=>getSortableDateValue(a)-getSortableDateValue(b));
+    }
+
+    function safeZipName(value){
+      return String(value || "사진").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_")
+        .replace(/[.\s]+$/g, "").trim().slice(0, 55) || "사진";
+    }
+
+    function originalExtension(path, type){
+      const mime = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif", "image/avif":"avif", "image/heic":"heic", "image/heif":"heif", "image/bmp":"bmp", "image/tiff":"tiff", "image/svg+xml":"svg"};
+      const ext = String(path).match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase();
+      return mime[String(type).split(";")[0].toLowerCase()] || ext || "img";
+    }
+
+    async function fetchOriginalPhoto(url){
+      let lastError;
+      for(let attempt=0; attempt<2; attempt++){
+        const controller = new AbortController();
+        const timer = setTimeout(()=>controller.abort(), 45000);
+        try{
+          const response = await fetch(url, {signal:controller.signal});
+          if(!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+          if(!blob.size || /^(text\/html|application\/json)/i.test(blob.type)) throw new Error("올바른 사진 파일이 아니에요.");
+          return blob;
+        }catch(error){lastError=error;}
+        finally{clearTimeout(timer);}
+      }
+      throw lastError;
+    }
+
+    async function downloadAllPhotos(){
+      const btn = $("downloadAllBtn"), progress = $("downloadProgress");
+      if(btn.disabled) return;
+      if(typeof window.JSZip !== "function"){
+        progress.textContent = "ZIP 기능을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "📦 저장 준비 중…";
+      progress.textContent = "전체 사진 목록 확인 중…";
+      try{
+        const rows = await fetchRowsForDownload();
+        if(!rows.length){progress.textContent="저장할 사진이 없어요."; return;}
+        const zip = new window.JSZip();
+        const failures = [];
+        const seen = new Set();
+        let saved=0, duplicates=0;
+        for(let i=0; i<rows.length; i++){
+          const row = rows[i];
+          const path = getStoragePathFromRow(row);
+          const title = getTitleFromRow(row);
+          progress.textContent = `원본 사진 저장 중… ${i+1}/${rows.length}장`;
+          try{
+            if(!path) throw new Error("원본 경로 없음");
+            if(seen.has(path)){duplicates++; continue;}
+            const {data} = sb.storage.from(BUCKET).getPublicUrl(path);
+            const blob = await fetchOriginalPhoto(data.publicUrl);
+            const day = extractDateTextFromRow(row);
+            const date = /^\d{2}\/\d{2}\/\d{2}$/.test(day) ? "20"+day.replaceAll("/","-") : "날짜미상";
+            const ext = originalExtension(path, blob.type);
+            const filename = `${String(i+1).padStart(Math.max(3,String(rows.length).length),"0")}_${date}_${safeZipName(title)}.${ext}`;
+            zip.file(filename, blob);
+            seen.add(path);
+            saved++;
+          }catch(error){failures.push(`${title} (${String(row.id)}): ${error.message || error}`);}
+        }
+        if(!saved) throw new Error("원본 사진을 하나도 받지 못했어요. 네트워크 또는 저장소 권한을 확인해 주세요.");
+        if(failures.length) zip.file("다운로드_실패_목록.txt", failures.join("\n"));
+        progress.textContent = "ZIP 파일 만드는 중…";
+        const result = await zip.generateAsync({type:"blob", compression:"STORE"}, info=>{
+          progress.textContent = `ZIP 파일 만드는 중… ${Math.round(info.percent)}%`;
+        });
+        const url = URL.createObjectURL(result);
+        const a = document.createElement("a");
+        const today = new Date();
+        const day = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+        a.href=url; a.download=`Bangrang_Photos_${day}.zip`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 60000);
+        progress.textContent = `${saved}장 ZIP 다운로드 요청 완료` + (duplicates ? ` · 중복 ${duplicates}개 제외` : "") + (failures.length ? ` · 실패 ${failures.length}장 (ZIP 내 목록 확인)` : "");
+        toast(failures.length ? `사진 ${saved}장 저장 준비 완료, ${failures.length}장 실패` : `사진 ${saved}장 ZIP 다운로드 준비 완료!`, failures.length ? "err" : "ok");
+      }catch(error){
+        progress.textContent = "전체 저장 실패: " + (error.message || error);
+        toast("전체 사진 저장 실패", "err");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = "📦 전체 사진 저장";
+      }
+    }
+    $("downloadAllBtn").addEventListener("click", downloadAllPhotos);
 
     $("uploadBtn").addEventListener("click", upload);
     $("refreshBtn").addEventListener("click", listPhotos);
