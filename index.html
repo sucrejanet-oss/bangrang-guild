@@ -290,7 +290,7 @@ nav{gap:30px;color:#dae6ff;font-weight:600}nav a:hover,.textLinkBtn:hover{color:
 .hero:after{background:radial-gradient(1px 1px at 20% 25%,white,transparent),radial-gradient(1.6px 1.6px at 64% 61%,#ffe9ad,transparent);background-size:47px 73px,103px 87px;border:1px solid #ffdc9359;inset:7px;border-radius:12px}
 .banner{width:46%;text-align:center;padding:36px 0;color:#fff1ce;text-shadow:0 2px 9px #071130}
 .eyebrow{letter-spacing:2px;font-size:12px;color:#e1eaff}
-h1,h2,.banner p{font-family:"Noto Serif CJK KR",Batang,serif}
+h1,.banner p{font-family:"Noto Serif CJK KR",Batang,serif}
 h1{font-size:78px;letter-spacing:.24em;text-indent:.24em;line-height:1.35;margin:3px 0}
 .wander{color:var(--brand);font:17px Georgia;letter-spacing:.5em;text-indent:.5em}
 .wander:before,.wander:after{content:"";display:inline-block;width:42px;height:1px;background:var(--brand);vertical-align:middle;margin:0 10px}
@@ -302,7 +302,7 @@ h1{font-size:78px;letter-spacing:.24em;text-indent:.24em;line-height:1.35;margin
 .musicBar{padding:6px 15px;border-radius:12px}.musicBar:before{content:"♫";color:var(--brand);font-size:20px}
 .track.active,.mBtn.primary{background:#244679;color:#fff}.track .idx,.mwT,.lyTitle,#mwTitle,.mwMarqueeInner{color:var(--brand)}.mwMarqueeInner .mwSub,.mwPipe,.lyMeta{color:var(--muted)}
 .card{margin-top:22px;background:linear-gradient(125deg,#122b57,#0c1c3e);border:1px solid #6d95d55c;border-radius:18px;padding:26px;box-shadow:var(--shadow);scroll-margin:12px}
-h2,h3,p{margin:0}h2{font-size:24px;color:#fff1ce}h2:before{content:'✦';color:var(--brand);margin-right:10px}
+h2,h3,p{margin:0}h2{font:700 24px/1.42 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em;font-synthesis:none;text-rendering:optimizeLegibility;color:#fff1ce}h2:before{content:'✦';color:var(--brand);margin-right:10px}
 .sub,footer{font-size:14px;color:var(--muted)}.tipSearchBox{gap:8px;width:min(410px,55%)}.input{width:0;flex:1;background:#061733;min-width:0}.input::placeholder{color:#a6badb}
 .list,.twoCol,.kv,.photoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;align-items:start}
 .photoGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -325,6 +325,23 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
 }
 .musicList:not(.open){visibility:hidden;margin:0;padding:0;border:0}
 .mwMarquee:not(.scroll){mask-image:none}
+</style><style>
+.hero{display:flex;align-items:center;aspect-ratio:2.18;background:radial-gradient(ellipse at 18% 65%,#1b4287,transparent 55%),#081a43}
+.hero:before{left:42%;background:var(--poster) center 75% / 100% auto no-repeat;mask-image:linear-gradient(90deg,transparent,#000 19%)}
+.banner{width:46%}
+.banner .primary{display:inline-block;padding:10px 24px;background:linear-gradient(125deg,#fff0c7,#eac179);border:1px solid #ffe5aa;box-shadow:0 3px 15px #06163450}
+.banner .primary:hover{filter:brightness(1.08)}
+.photoGrid{flex-wrap:wrap;gap:12px}
+.photoGrid>a{flex:1 1 calc(16.666% - 10px);max-width:calc(33.334% - 8px)}
+@media(max-width:1000px){.photoGrid>a{flex-basis:calc(33.333% - 8px);max-width:calc(50% - 6px)}}
+@media(max-width:700px){
+ .hero{display:block;aspect-ratio:auto;padding-bottom:77%}
+ .hero:before{inset:auto 0 0;height:auto;aspect-ratio:1.22;mask-image:linear-gradient(transparent,#000 13%);background-position:center 74%}
+ .banner{width:100%;padding:23px 0 0}
+ .banner .primary{padding:8px 20px;font-size:14px}
+ .banner p{margin:7px 0 12px}
+ .photoGrid>a{flex-basis:calc(50% - 6px);max-width:100%}
+}
 </style></head>
 <body>
   <header class="topbar">
@@ -347,7 +364,7 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
        <h1>방랑</h1>
        <div class="wander">WANDER</div>
        <p>별빛을 따라, 새로운 항해로</p>
-       <div class="ctaRow"><a class="btn primary" href="#tips">게임 꿀팁 ↓</a><a class="btn" href="https://www.youtube.com/watch?v=jtJj_YhUqOE" target="_blank" rel="noopener noreferrer">2026 시상식 ↗</a></div>
+       <div class="ctaRow"><a class="btn primary" href="https://www.youtube.com/watch?v=jtJj_YhUqOE" target="_blank" rel="noopener noreferrer">2026 시상식 ↗</a></div>
       </div>
     </section>
     <div class="musicWrap">
@@ -484,7 +501,7 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
           <p>
             · 오픈채팅 필수<br/>
             · 디스코드 자율<br/>
-            · 운영진 : 길마 '너희집막내' & 부길마 '직구' '밤팅' '듀시기' '탄산캔디'
+            · 운영진 : 길마 '너희집막내' & 부길마 '직구' '밤팅' '듀시기'
           </p>
         </div>
       </div>
@@ -826,7 +843,7 @@ function renderImages(urls){
 
     try{
       // REST API로 직접 조회(라이브러리 의존성 제거)
-      const url = window.SUPABASE_URL.replace(/\/$/,"") + `/rest/v1/${TABLE}?select=id,image_path,caption,nickname,created_at,taken_on&order=created_at.desc&limit=4`;
+      const url = window.SUPABASE_URL.replace(/\/$/,"") + `/rest/v1/${TABLE}?select=id,image_path,caption,nickname,created_at,taken_on&order=created_at.desc&limit=6`;
       const res = await fetch(url, {
         headers: {
           apikey: window.SUPABASE_ANON_KEY,
@@ -850,7 +867,7 @@ function renderImages(urls){
       const base = window.SUPABASE_URL.replace(/\/$/,"") + `/storage/v1/object/public/${BUCKET}/`;
 
       stateEl.style.display = "none";
-      gridEl.style.display = "grid";
+      gridEl.style.display = "flex";
       gridEl.innerHTML = data.map(row=>{
         const path = row.image_path || "";
         // encodeURI는 슬래시를 유지(폴더 경로 지원)
@@ -860,7 +877,7 @@ function renderImages(urls){
         return `
           <a class="miniCard" href="/photos.html" style="padding:10px; border-radius:18px; overflow:hidden;">
             <div style="width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; border:1px solid rgba(128,168,240,.18); background:#12274b;">
-              <img src="${imgUrl}" alt="${title}" style="width:100%; height:100%; object-fit:cover; display:block;">
+              <img loading="lazy" decoding="async" src="${imgUrl}" alt="${title}" style="width:100%; height:100%; object-fit:cover; display:block;">
             </div>
             <div style="margin-top:8px; font-weight:800; font-size:13px; line-height:1.25; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${title}</div>
             <div style="margin-top:4px; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 ${who}</div>
