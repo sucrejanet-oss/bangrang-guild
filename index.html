@@ -342,6 +342,16 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
  .banner p{margin:7px 0 12px}
  .photoGrid>a{flex-basis:calc(50% - 6px);max-width:100%}
 }
+
+#about .twoCol{align-items:stretch;grid-auto-rows:1fr}
+#join .kv{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.officers{grid-column:1/-1;gap:14px}
+.roster{display:flex;gap:10px 26px;flex-wrap:wrap}
+.roster b{color:#bad6ff;margin-right:6px}
+@media(max-width:700px){
+ #join .kvRow{padding:12px;flex-direction:column;align-items:flex-start;gap:4px}
+ .roster{flex-direction:column;gap:4px;font-size:14px}
+}
 </style></head>
 <body>
   <header class="topbar">
@@ -446,7 +456,9 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
           <p>
             · 서로의 속도 존중<br/>
             · 과한 훈수/비난 금지<br/>
-            · 정보는 나눌수록 강해짐
+            · 정보는 나눌수록 강해짐<br/>
+            · 매너/기본 예의 필수<br/>
+            · 사전 공유 없이 5일 이상 미접 시 추방
           </p>
         </div>
         <div class="miniCard">
@@ -463,46 +475,15 @@ details[open] summary:after{transform:rotate(225deg)}.item:hover,.item[open]{bor
 
     <section class="card" id="join">
       <h2>길드 안내</h2>
-      <p class="sub">방랑에 대해 간단하게 소개드려요 ! </p><div class="heroCard">
-        <div class="kv">
-          <div class="kvRow">
-            <div class="k">서버</div>
-            <div class="v">라사</div>
+      <div class="kv">
+        <div class="kvRow"><span class="k">서버</span><strong>라사</strong></div>
+        <div class="kvRow"><span class="k">분위기</span><strong>유쾌 + 매너</strong></div>
+        <div class="kvRow officers">
+          <span class="k">운영진</span>
+          <div class="roster">
+            <span><b>길마</b> 너희집막내</span>
+            <span><b>부길마</b> 직구 · 밤팅 · 듀시기 · 탄산캔디</span>
           </div>
-          <div class="kvRow">
-            <div class="k">분위기</div>
-            <div class="v">유쾌 + 매너</div>
-          </div>
-          <div class="kvRow">
-            <div class="k">운영</div>
-            <div class="v">열린 의견 수용</div>
-          </div>
-          <div class="kvRow">
-            <div class="k">가입 문의</div>
-            <div class="v">길마 '너희집막내' 귓</div>
-          </div>
-        </div>
-        <div class="ctaRow">
-          <button class="btn" id="copyInvite">길드 홍보 문구 복사</button>
-        </div>
-      </div>
-
-      <div class="twoCol">
-        <div class="miniCard">
-          <h3>간단 규칙</h3>
-          <p>
-            · 매너/기본 예의 필수<br/>
-            · 단톡(필수)/디코(자유) 참여<br/>
-            · 사전 공유없이 5일 이상 미접 시 추방
-          </p>
-        </div>
-        <div class="miniCard">
-          <h3>소통 방법</h3>
-          <p>
-            · 오픈채팅 필수<br/>
-            · 디스코드 자율<br/>
-            · 운영진 : 길마 '너희집막내' & 부길마 '직구' '밤팅' '듀시기' '탄산캔디'
-          </p>
         </div>
       </div>
     </section>
@@ -892,25 +873,6 @@ function renderImages(urls){
   }
 
   // ---------- UI events ----------
-  // 초대 문구 복사 버튼(기존 유지)
-  const copyBtn = $("copyInvite");
-  if(copyBtn){
-    copyBtn.addEventListener("click", async ()=>{
-      const text =
-`◆ Lv.7 『방랑』
-◇ 길원 모집중
-◇ 힐러 · 탱커 환영
-◇ 함선완 │ 옵톡O`;
-      try{
-        await navigator.clipboard.writeText(text);
-        alert("초대 문구를 복사했어요!");
-      }catch(err){
-        prompt("복사 권한이 없어서 직접 복사해주세요:", text);
-      }
-    });
-  }
-
-
   // ---------- 🎵 방랑 미니 플레이어 ----------
   // ✅ 처음엔 1곡만 보이게, '리스트' 버튼을 누르면 아래로 펼쳐져요.
   // ✅ 자동재생 X (사용자 클릭으로만 재생)
